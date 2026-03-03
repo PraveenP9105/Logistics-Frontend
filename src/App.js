@@ -1,23 +1,34 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import Navbar from "./components/Navbar";
+import OrderForm from "./components/OrderForm";
+import TrackingPage from "./components/TrackingPage";
+import RouteManagement from "./components/RouteManagement";
+import StatusHistory from "./components/StatusHistory";
+import NotificationPanel from "./components/NotificationPanel";
 
 function App() {
+  const [orders, setOrders] = useState([]);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+
+  const addOrder = (order) => {
+    setOrders([...orders, order]);
+  };
+
+  const updateStatus = (id, newStatus) => {
+    const updatedOrders = orders.map((order) =>
+      order.id === id ? {...order, status: newStatus, history: [ ...order.history, { status: newStatus, time: new Date().toLocaleString() },],
+          } : order);
+    setOrders(updatedOrders);
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <Navbar />
+      <OrderForm addOrder={addOrder} />
+      <TrackingPage orders={orders} setSelectedOrder={setSelectedOrder} updateStatus={updateStatus} />
+      {selectedOrder && <StatusHistory order={selectedOrder} />}
+      <RouteManagement />
+      <NotificationPanel orders={orders} />
     </div>
   );
 }
